@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><title>Stream Clipper AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26334a;--muted:#9ba9bf;--cyan:#6ee7f9;--purple:#9b8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#20204b 0,transparent 42%),var(--bg);color:#f5f7ff;font:15px/1.55 system-ui,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-weight:800;font-size:19px}.logo span{color:var(--cyan)}.free{border:1px solid #31566a;color:var(--cyan);padding:5px 11px;border-radius:30px;font-size:12px}
+.hero{text-align:center;padding:58px 0 34px}.eyebrow{color:var(--cyan);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.05;letter-spacing:-2px;margin:14px 0}.hero h1 em{font-style:normal;color:var(--cyan)}.hero p{color:var(--muted);max-width:600px;margin:auto}
+.panel{background:linear-gradient(145deg,#141f33,#0e1728);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0}.upload{border:1.5px dashed #405575;border-radius:15px;padding:34px 16px;text-align:center;background:#0b1424}.upload strong{display:block;font-size:18px;margin:8px}.upload p,.hint{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:11px;padding:12px 18px;font-weight:750;cursor:pointer;background:linear-gradient(100deg,#68e4f4,#9c91ff);color:#09111d}.btn:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:18px}.field{flex:1;min-width:150px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}select,input[type=file]{width:100%}select{background:#0b1424;border:1px solid var(--line);color:white;border-radius:10px;padding:11px}
+video{display:block;width:100%;max-height:420px;background:#05080e;border-radius:12px;margin-top:16px}.status{color:var(--cyan);min-height:25px;margin-top:14px}.progress{height:7px;background:#27334a;border-radius:8px;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .2s}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}.clip{border:1px solid var(--line);border-radius:13px;padding:14px;background:#0c1525}.clip h3{font-size:14px;margin:0 0 5px}.clip p{color:var(--muted);font-size:12px;margin:0 0 12px}.clip a{color:var(--cyan);font-weight:700;text-decoration:none}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.step{padding:15px;border:1px solid var(--line);border-radius:13px} .step b{color:var(--cyan)}footer{text-align:center;color:var(--muted);font-size:12px;padding-top:25px}
+@media(max-width:560px){.wrap{padding:20px 13px 40px}.hero{padding:44px 0 25px}.panel{padding:15px}.controls .btn{width:100%}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="logo">◈ STREAM <span>CLIPPER</span> AI</div><div class="free">FREE BROWSER TOOL</div></header>
+<section class="hero"><div class="eyebrow">Turn long videos into shorts</div><h1>Your video.<br><em>Five quick clips.</em></h1><p>Create up to five vertical 9:16 clips from a video. Processing happens in your browser; your video is not uploaded to a server.</p></section>
+<section class="panel">
+<div class="upload"><div style="font-size:30px">⇧</div><strong>Choose a video to get started</strong><p>MP4, MOV, WebM · For best results, use a short video</p><input id="file" type="file" accept="video/*"></div>
+<div id="previewWrap" hidden><video id="preview" controls playsinline></video><div class="controls">
+<div class="field"><label for="duration">Clip length</label><select id="duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option></select></div>
+<div class="field"><label for="count">Number of clips</label><select id="count"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
+<button class="btn" id="make" disabled>Create clips</button></div></div>
+<div class="status" id="status" role="status">Select a video to begin.</div><div class="progress"><div class="bar" id="bar"></div></div><div class="results" id="results"></div>
+</section>
+<section class="panel"><h2 style="margin-top:0">How it works</h2><div class="steps"><div class="step"><b>01 · Select</b><p class="hint">Choose a video from your device.</p></div><div class="step"><b>02 · Create</b><p class="hint">Create evenly spaced moments and crop them to vertical format.</p></div><div class="step"><b>03 · Save</b><p class="hint">Download each MP4 clip and publish it where you like.</p></div></div></section>
+<footer>Stream Clipper AI · Free to use · Files stay in your browser</footer></main><script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
+<script type="module">
+const fileInput=document.querySelector('#file'),preview=document.querySelector('#preview'),wrap=document.querySelector('#previewWrap'),make=document.querySelector('#make'),status=document.querySelector('#status'),bar=document.querySelector('#bar'),results=document.querySelector('#results');
+let ffmpeg=null,sourceFile=null;
+fileInput.addEventListener('change',()=>{const f=fileInput.files?.[0];if(!f)return;sourceFile=f;preview.src=URL.createObjectURL(f);wrap.hidden=false;make.disabled=false;results.innerHTML='';status.textContent='Video ready. Choose clip length and create clips.';});
+function progress(n,msg){bar.style.width=Math.max(0,Math.min(100,n))+'%';status.textContent=msg;}
+async function engine(){
+ if(ffmpeg)return ffmpeg;
+ progress(2,'Loading video processor. First load may take a minute…');
+ const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+ const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+ ffmpeg=new FFmpeg();ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))bar.style.width=Math.min(99,Math.round(p*100))+'%';});
+ const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+ await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+ return ffmpeg;
+}
+make.addEventListener('click',async()=>{
+ if(!sourceFile)return;make.disabled=true;results.innerHTML='';
+ try{
+  const ff=await engine(),ext=(sourceFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4',input='source.'+ext;
+  await ff.writeFile(input,new Uint8Array(await sourceFile.arrayBuffer()));
+  const duration=Number(preview.duration);if(!Number.isFinite(duration)||duration<1)throw new Error('Could not read video duration.');
+  const clipLen=Number(document.querySelector('#duration').value),count=Number(document.querySelector('#count').value),actual=Math.min(count,Math.max(1,Math.ceil(duration/clipLen)));
+  for(let i=0;i<actual;i++){
+   const start=actual===1?0:Math.min((duration- Math.min(clipLen,duration))*i/(actual-1),duration-1),length=Math.min(clipLen,duration-start),out='clip-'+(i+1)+'.mp4';
+   progress(10+i/actual*80,'Creating clip '+(i+1)+' of '+actual+'…');
+   await ff.exec(['-ss',String(start),'-i',input,'-t',String(length),'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920','-r','30','-c:v','libx264','-preset','ultrafast','-crf','26','-c:a','aac','-b:a','128k','-movflags','+faststart',out]);
+   const data=await ff.readFile(out),url=URL.createObjectURL(new Blob([data],{type:'video/mp4'})),card=document.createElement('article');card.className='clip';
+   const h=document.createElement('h3');h.textContent='Vertical clip '+(i+1);const p=document.createElement('p');p.textContent='9:16 · '+Math.round(length)+' seconds';const a=document.createElement('a');a.href=url;a.download='stream-clip-'+(i+1)+'.mp4';a.textContent='Download MP4 ↓';card.append(h,p,a);results.append(card);
+  }
+  progress(100,'Finished! Your clips are ready to download.');
+ }catch(e){console.error(e);progress(0,'Could not process this video. Try a smaller MP4 or another modern browser. '+(e?.message||''));}
+ finally{make.disabled=false;}
+});
+</script></body></html>
